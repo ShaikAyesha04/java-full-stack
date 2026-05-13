@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 🔥 FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: rgba(0,0,0,0.75);
+            border-radius: 15px;
+            border: none;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .btn {
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+
+        a:hover {
+            text-decoration: none;
+        }
+
+        .vehicle-info {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .card {
+    background: rgba(0,0,0,0.75);
+    border-radius: 12px;
+    padding: 15px;
+    color: white;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.03);
+}
+.chart-container {
+    width: 300px;
+    height: 300px;
+    margin: 20px auto;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🧑‍💼 Manager Dashboard</h2>
+<div class="row mb-4 text-center">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Total Orders</h5>
+            <h3 id="totalOrders">0</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Delivered</h5>
+            <h3 id="deliveredOrders">0</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Pending</h5>
+            <h3 id="pendingOrders">0</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="chart-container">
+    <canvas id="orderChart"></canvas>
+</div>
+    <div class="row" id="consignmentList"></div>
+
+    <div class="text-center mt-4">
+        <a href="index.html" class="btn btn-warning px-4">⬅ Back to Home</a>
+    </div>
+
+</div>
+
+<script>
+
+// 🔐 Auth check (UNCHANGED)
+if(!localStorage.getItem("user")){
+    window.location.href = "LogU.html";
+}
+
+// 🔥 Load consignments (UNCHANGED LOGIC)
+function loadConsignments() {
+
+    fetch("/api/consignments")
+    .then(res => res.json())
+    .then(data => {
+
+        const container = document.getElementById("consignmentList");
+        container.innerHTML = "";
+
+        let delivered = 0;
+        let pending = 0;
+      
+        // ✅ FIRST: render cards + count
+        data.forEach(c => {
+
+            if(c.status === "DELIVERED") delivered++;
+            else pending++;
+
+            container.innerHTML += `
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                     <h5>🆔 Order #${c.id}</h5>
+                    <p>📍 ${c.consigner?.city || "N/A"} → ${c.consignee?.city || "N/A"}</p>
+                        <h5>📦 Product: ${c.product}</h5>
+                        <p>Quantity: ${c.quantity}</p>
+                        
+
+                        <p>Status: 
+                            <span class="badge badge-${getBadgeClass(c.status)}">
+                                ${c.status}
+                            </span>
+                        </p>
+                         <!-- 🔥 ACTION BUTTONS BACK -->
+        <div class="mt-2">
+
+            ${
+                c.status === "CONFIRMED"
+                ? `<button class="btn btn-success btn-sm" onclick="approve(${c.id})">Approve</button>`
+                : ""
+            }
+
+            ${
+                c.status === "APPROVED"
+                ? `<button class="btn btn-primary btn-sm" onclick="generateBill(${c.id})">Generate Bill</button>`
+                : ""
+            }${
+               (c.status === "PAID")
+                ? `<button class="btn btn-warning btn-sm" onclick="assignToSupervisor(${c.id})">Assign to supervisor</button>`
+                : ""
+            }
+
+        </div>
+
+                          ${
+            c.status === "ASSIGNED"
+            ? `<p class="text-info mt-2">🚚 Assigned to Supervisor</p>`
+            : ""
+        }
+
+        ${
+            c.status === "DELIVERED"
+            ? `<p class="text-success mt-2">✅ Delivered</p>`
+            : ""
+        }
+           
+                    </div>
+                </div>
+            `;
+        });
+
+        // ✅ SECOND: update stats
+        document.getElementById("totalOrders").innerText = data.length;
+        document.getElementById("deliveredOrders").innerText = delivered;
+        document.getElementById("pendingOrders").innerText = pending;
+
+        // ✅ THIRD: create chart (AFTER DOM DONE)
+        setTimeout(() => {
+
+            if(window.managerChartInstance){
+                window.managerChartInstance.destroy();
+            }
+
+            window.managerChartInstance = new Chart(document.getElementById("orderChart"), {
+                type: "pie",
+                data: {
+                    labels: ["Delivered", "Pending"],
+                    datasets: [{
+                        data: [delivered, pending],
+                        backgroundColor: ["#22c55e", "#facc15"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: "white" }
+                        }
+                    }
+                }
+            });
+
+        }, 100); // 🔥 delay ensures DOM is stable
+
+    });
+}
+// 🔥 SAME FUNCTIONS (UNCHANGED)
+
+function approve(id) {
+    fetch(`/api/consignments/${id}/status?value=APPROVED`, {
+        method: "PUT"
+    })
+    .then(() => {
+        alert("✅ Approved!");
+        loadConsignments();
+    });
+}
+
+function generateBill(id) {
+    fetch(`/api/bills/generate/${id}`, {
+        method: "POST"
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        // 🔥 WAIT for status update
+        return fetch(`/api/consignments/${id}/status?value=BILL_GENERATED`, {
+            method: "PUT"
+        }).then(() => data);
+
+    })
+    .then(data => {
+        alert("💰 Bill Generated: ₹" + (data.amount || data.billAmount));
+        loadConsignments();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error in bill generation");
+    });
+}
+
+function assignToSupervisor(id) {
+    fetch(`/api/consignments/${id}/assign`, {
+        method: "PUT"
+    })
+    .then(() => {
+        alert("🚚 Assigned!");
+        loadConsignments();
+    });
+}
+
+// 🔥 STATUS BADGE
+function getBadgeClass(status){
+    switch(status){
+        case "CONFIRMED": return "warning";
+        case "APPROVED": return "primary";
+        case "PAID": return "success";
+        case "ASSIGNED": return "info";
+        case "DELIVERED": return "success";
+        case "BILL_GENERATED": return "info";
+        default: return "secondary";
+    }
+}
+
+window.onload = loadConsignments;
+
+</script>
+
+</body>
+</html>

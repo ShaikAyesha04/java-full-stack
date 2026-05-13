@@ -1,0 +1,22 @@
+<%@ page import="java.sql.*" %>
+<%@ page import="com.sahara.util.JdbcUtil" %>
+<%
+    int driverId = Integer.parseInt(request.getParameter("driverId"));
+    String action = request.getParameter("action");
+    Connection connection = null;
+    PreparedStatement stmt = null;
+
+    try {
+        connection = JdbcUtil.getDBConnection();
+        String query = "UPDATE driver SET status = ? WHERE driver_id = ?";
+        stmt = connection.prepareStatement(query);
+        stmt.setString(1, action.equals("on") ? "on" : "off");
+        stmt.setInt(2, driverId);
+        stmt.executeUpdate();
+    } catch (SQLException e) {
+        e.printStackTrace();
+    } finally {
+        JdbcUtil.closeResource(connection, stmt);
+    }
+    response.sendRedirect("driverdetails.jsp");
+%>

@@ -1,0 +1,228 @@
+<%@ page import="java.sql.*" %>
+<%@ page import="com.sahara.util.JdbcUtil" %>
+<%
+    Connection conn = null;
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+
+    try {
+        conn = JdbcUtil.getDBConnection();
+        ps = conn.prepareStatement("SELECT * FROM bill_details where is_assigned=1");
+        rs = ps.executeQuery();
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bill Details and Vehicle Assignment</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .form-container { display: none; margin-top: 20px; }
+        .btn-assigned { cursor: not-allowed; }
+    </style>
+    <script>
+        function showForm(billId, product, quantity, consigneeName, consignerName) {
+            document.getElementById("form-container").style.display = "block";
+            document.getElementById("billId").value = billId;
+            document.getElementById("product").innerText = product;
+            document.getElementById("quantity").innerText = quantity;
+            document.getElementById("consigneeName").innerText = consigneeName;
+            document.getElementById("consignerName").innerText = consignerName;
+        }
+		function notifyEmail(billId, consigneeEmail, consignerEmail) {
+    			window.location.href = "semailn.jsp?billId=" + billId +
+                           "&consigneeEmail=" + encodeURIComponent(consigneeEmail) +
+                           "&consignerEmail=" + encodeURIComponent(consignerEmail);
+		}
+
+ 	
+    </script>
+</head>
+<body class="container mt-4">
+    <h2>Bill Details</h2>
+    <table class="table table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Total Cost</th>
+                <th>Consignee Name</th>
+                <th>Consignee Address</th>
+                <th>Consignee State</th>
+                <th>Consignee City</th>
+                <th>Consignee Pincode</th>
+                <th>Consignee Mobile</th>
+                <th>Consignee Email</th>
+                <th>Consigner Name</th>
+                <th>Consigner Address</th>
+                <th>Consigner Email</th>
+                <th>Weight</th>
+                <th>Weight Type</th>
+                <th>Rate</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% while(rs.next()) { int assignedVehicle = rs.getInt("assignedvehicle"); %>
+                <tr>
+                    <td><%= rs.getString("product") %></td>
+                    <td><%= rs.getInt("quantity") %></td>
+                    <td><%= rs.getDouble("total_cost") %></td>
+                    <td><%= rs.getString("consignee_name") %></td>
+                    <td><%= rs.getString("consignee_address") %></td>
+                    <td><%= rs.getString("consignee_state") %></td>
+                    <td><%= rs.getString("consignee_city") %></td>
+                    <td><%= rs.getString("consignee_pincode") %></td>
+                    <td><%= rs.getString("consignee_mobile") %></td>
+                    <td><%= rs.getString("consignee_email") %></td>
+                    <td><%= rs.getString("consigner_name") %></td>
+                    <td><%= rs.getString("consigner_address") %></td>
+                    <td><%= rs.getString("consigner_email") %></td>
+                    <td><%= rs.getDouble("weight") %></td>
+                    <td><%= rs.getString("weight_type") %></td>
+                    <td><%= rs.getDouble("rate") %></td>
+                    <td>
+                        <% if (assignedVehicle == 0) { %>
+                            <button type="button" class="btn btn-primary" onclick="showForm('<%= rs.getInt("id") %>', '<%= rs.getString("product") %>', '<%= rs.getInt("quantity") %>', '<%= rs.getString("consignee_name") %>', '<%= rs.getString("consigner_name") %>')">Send a Vehicle</button>
+        					<button type="button" class="btn btn-info" onclick="notifyEmail('<%= rs.getInt("id") %>', '<%= rs.getString("consignee_email") %>', '<%= rs.getString("consigner_email") %>')">Notify Email</button>
+
+                        <% } else { %>
+                            <button type="button" class="btn btn-secondary btn-assigned" disabled>Vehicle Assigned</button>
+                        <% } %>
+                    </td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+
+    <!-- Vehicle Assignment Form -->
+    <div id="form-container" class="form-container">
+        <h3>Vehicle Assignment Form</h3>
+        <form method="post">
+            <input type="hidden" name="billId" id="billId">
+            <p>Product: <span id="product"></span></p>
+            <p>Quantity: <span id="quantity"></span></p>
+            <p>Consignee Name: <span id="consigneeName"></span></p>
+            <p>Consigner Name: <span id="consignerName"></span></p>
+
+            <h4>Driver Details</h4>
+            <div class="form-group">
+                <label>Driver ID:</label>
+                <input type="text" class="form-control" name="driverId">
+            </div>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" class="form-control" name="name">
+            </div>
+            <div class="form-group">
+                <label>License Number:</label>
+                <input type="text" class="form-control" name="licenseNumber">
+            </div>
+            <div class="form-group">
+                <label>Contact:</label>
+                <input type="text" class="form-control" name="contact">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <input type="text" class="form-control" name="address">
+            </div>
+            <div class="form-group">
+                <label>Vehicle Type:</label>
+                <select class="form-control" name="vehicleType" required>
+                    <option value="">Select Vehicle Type</option>
+                    <option value="Light Duty">Light Duty</option>
+                    <option value="Medium Duty">Medium Duty</option>
+                    <option value="Heavy Duty">Heavy Duty</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assignment Date:</label>
+                <input type="date" class="form-control" name="assignmentDate">
+            </div>
+            <div class="form-group">
+                <label>Pick Up Location:</label>
+                <input type="text" class="form-control" name="pickuplocation">
+            </div>
+            <div class="form-group">
+                <label>Delivery Location:</label>
+                <input type="text" class="form-control" name="deliverylocation">
+            </div>
+            <div class="form-group">
+                <label>Assignment Day:</label>
+                <input type="text" class="form-control" name="assignmentDay">
+            </div>
+            <div class="form-group">
+                <label>Assignment Time:</label>
+                <input type="time" class="form-control" name="assignmentTime">
+            </div>
+
+            <button type="submit" class="btn btn-success" name="assignVehicle">Send</button>
+
+        </form>
+		
+
+    </div>
+
+<%
+    if ("POST".equalsIgnoreCase(request.getMethod()) && request.getParameter("assignVehicle") != null) {
+        int billId = Integer.parseInt(request.getParameter("billId"));
+        String driverId = request.getParameter("driverId");
+        String name = request.getParameter("name");
+        String licenseNumber = request.getParameter("licenseNumber");
+        String contact = request.getParameter("contact");
+        String address = request.getParameter("address");
+        String assignmentDate = request.getParameter("assignmentDate");
+        String assignmentDay = request.getParameter("assignmentDay");
+        String assignmentTime = request.getParameter("assignmentTime");
+        String vehicleType = request.getParameter("vehicleType");
+        String pickuplocation = request.getParameter("pickuplocation");
+        String deliverylocation = request.getParameter("deliverylocation");
+
+        PreparedStatement updateBill = null;
+        PreparedStatement insertDriver = null;
+        
+        try {
+            updateBill = conn.prepareStatement("UPDATE bill_details SET assignedvehicle = 1 WHERE id = ?");
+            updateBill.setInt(1, billId);
+            updateBill.executeUpdate();
+
+            insertDriver = conn.prepareStatement(
+                "INSERT INTO driver_assignments (driverId, name, licenseNumber, contact, address, bill_id, assignment_date, assignment_day, assignment_time, vehicle_type, pickupLocation, deliveryLocation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+            insertDriver.setString(1, driverId);
+            insertDriver.setString(2, name);
+            insertDriver.setString(3, licenseNumber);
+            insertDriver.setString(4, contact);
+            insertDriver.setString(5, address);
+            insertDriver.setInt(6, billId);
+            insertDriver.setString(7, assignmentDate);
+            insertDriver.setString(8, assignmentDay);
+            insertDriver.setString(9, assignmentTime);
+            insertDriver.setString(10, vehicleType);
+            insertDriver.setString(11, pickuplocation);
+            insertDriver.setString(12, deliverylocation);
+
+            insertDriver.executeUpdate();
+            out.println("<p>Vehicle successfully assigned.</p>");
+        } catch (SQLException e) {
+            out.println("<p>Error: " + e.getMessage() + "</p>");
+        } finally {
+            if (updateBill != null) updateBill.close();
+            if (insertDriver != null) insertDriver.close();
+        }
+    }
+%>
+
+</body>
+</html>
+
+<%
+    } catch (SQLException e) {
+        out.println("<p>Error: " + e.getMessage() + "</p>");
+    } finally {
+        if (rs != null) rs.close();
+        if (ps != null) ps.close();
+        if (conn != null) conn.close();
+    }
+%>

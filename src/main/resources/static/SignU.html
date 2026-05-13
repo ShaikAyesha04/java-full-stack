@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup Form</title>
+    <link rel="stylesheet" href="css/signU.css">
+</head>
+
+<body>
+    <div class="signup-container">
+        <h2>Signup</h2><hr>
+
+        <!-- ✅ removed action, using JS -->
+        <form onsubmit="signup(event)">
+
+            <div class="input-group">
+                <label>Full Name:</label>
+                <input type="text" id="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address:</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Mobile Number:</label>
+                <input type="tel" id="mobile" placeholder="Enter your mobile number" required>
+            </div>
+
+            <div class="input-group">
+                <label>Enter Password:</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="input-group">
+                <label>Confirm Password:</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+            </div>
+
+            <p class="para">Already have an account? <a href="LogU.html">Sign in</a></p>
+
+            <button type="submit" class="btn">Sign Up</button>
+        </form>
+    </div>
+
+<script>
+
+async function signup(event) {
+    event.preventDefault(); // stop form reload
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const mobile = document.getElementById("mobile").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    // 🔥 validation
+    if(password !== confirmPassword){
+        alert("❌ Passwords do not match!");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:8080/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password,
+                role: "CUSTOMER"   // optional (backend already sets)
+            })
+        });
+
+        if(!res.ok){
+            alert("❌ Signup failed!");
+            return;
+        }
+
+        alert("✅ Account created successfully!");
+
+        // redirect to login
+        window.location.href = "LogU.html";
+
+    } catch (error) {
+        console.error(error);
+        alert("Server error!");
+    }
+}
+
+</script>
+
+</body>
+</html>

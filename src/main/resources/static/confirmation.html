@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill Confirmation</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .flex-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .flex-item {
+            flex: 1 1 45%;
+            margin: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-success text-white text-center">
+            <h2>Bill Confirmed</h2>
+        </div>
+
+        <div class="card-body flex-container">
+
+            <div class="flex-item">
+                <h4>Product Details</h4>
+                <p><strong>Product:</strong> <span id="product"></span></p>
+                <p><strong>Quantity:</strong> <span id="quantity"></span></p>
+                <p><strong>Total Cost:</strong> ₹<span id="total"></span></p>
+            </div>
+
+            <div class="flex-item">
+                <h4>Weight</h4>
+                <p><strong>Weight:</strong> <span id="weight"></span></p>
+                <p><strong>Weight Type:</strong> <span id="weightType"></span></p>
+            </div>
+
+            <div class="flex-item">
+                <h4>Rate Details</h4>
+                <p><strong>Rate As Per:</strong> <span id="rateAsPer"></span></p>
+                <p><strong>Rate:</strong> ₹<span id="rate"></span></p>
+            </div>
+
+            <div class="text-center w-100 mt-4">
+               
+    <button class="btn btn-warning mr-3" onclick="editOrder()">Edit</button>
+    <button class="btn btn-success" onclick="confirmOrder()">Confirm Order</button>
+
+    <button class="btn btn-info mt-3" onclick="viewBill()">View Bill</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+window.onload = function () {
+
+    const product = localStorage.getItem("product");
+    const quantity = localStorage.getItem("quantity");
+    const weight = localStorage.getItem("weight");
+    const weightType = localStorage.getItem("weightType");
+    const rateAsPer = localStorage.getItem("rateAsPer");
+    const rate = localStorage.getItem("rate");
+
+    document.getElementById("product").innerText = product;
+    document.getElementById("quantity").innerText = quantity;
+    document.getElementById("weight").innerText = weight;
+    document.getElementById("weightType").innerText = weightType;
+    document.getElementById("rateAsPer").innerText = rateAsPer;
+    document.getElementById("rate").innerText = rate;
+
+    let total = weight * rate;
+    document.getElementById("total").innerText = total;
+    const status = localStorage.getItem("orderStatus");
+
+if (status !== "BILL_GENERATED") {
+    document.querySelector(".btn-info").style.display = "none";
+}
+};
+
+function goHome() {
+    window.location.href = "sender.html";
+}
+</script>
+<script>
+function editOrder() {
+    localStorage.setItem("editMode", "true");
+    window.location.href = "addDetails.html";
+}
+
+function confirmOrder() {
+
+    const consignmentId = localStorage.getItem("consignmentId");
+    if (!consignmentId) {
+    alert("❌ Consignment ID missing. Please create again.");
+    return;
+}
+
+    fetch("/api/consignments/" + consignmentId + "/status?value=CONFIRMED", {
+        method: "PUT"
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("✅ Order sent to Manager for approval!");
+    window.location.href = "customerBill.html";
+    })
+    .catch(err => {
+        alert("❌ Error confirming order");
+        console.error(err);
+    });
+}
+function viewBill() {
+    window.location.href = "customer-bill.html";
+}
+</script>
+</body>
+</html>

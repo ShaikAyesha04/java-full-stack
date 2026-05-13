@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>My Bill</title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <h2 class="text-center">My Bill</h2>
+    <div id="billContainer" class="mt-4"></div>
+</div>
+
+<script>
+
+const consignmentId = localStorage.getItem("consignmentId");
+
+console.log("LOCAL STORAGE ID:", consignmentId);
+
+fetch("/api/bills")
+.then(res => res.json())
+.then(data => {
+
+    console.log("ALL BILLS:", data);
+
+    const container = document.getElementById("billContainer");
+
+    // ❌ If no consignment
+    if (!consignmentId) {
+        container.innerHTML = "<p>❌ No consignment found. Please create order.</p>";
+        return;
+    }
+
+    // ✅ Find correct bill
+    const bill = data.find(
+        b => b.consignment && b.consignment.id === parseInt(consignmentId)
+    );
+
+    console.log("MATCHED BILL:", bill);
+
+    if (!bill) {
+        container.innerHTML = "<p>No bill generated yet.</p>";
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="card p-4">
+            <h4>Amount: ₹${bill.amount}</h4>
+            <p>Status: ${bill.status}</p>
+
+            ${
+                bill.status !== "PAID"
+                ? `<button class="btn btn-success" onclick="pay(${bill.id})">Pay Now</button>`
+                : `<h5 class="text-success">✅ Paid</h5>
+                
+                `
+            }
+        </div>
+    `;
+});
+
+// ✅ PAYMENT FUNCTION (FIXED)
+function pay(id) {
+
+    const consignmentId = localStorage.getItem("consignmentId");
+
+    fetch(`/api/bills/pay/${id}`, {
+        method: "PUT"
+    })
+    .then(() => {
+
+        // 🔥 Update consignment status also
+        return fetch(`/api/consignments/${consignmentId}/status?value=PAID`, {
+            method: "PUT"
+        });
+
+    })
+    .then(() => {
+        window.location.replace("success.html");
+
+   
+     
+    })
+    .catch(err => {
+        console.error(err);
+        alert("❌ Payment failed");
+    });
+}
+
+</script>
+
+</body>
+</html>

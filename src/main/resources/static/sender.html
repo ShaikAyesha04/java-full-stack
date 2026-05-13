@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consigner Details Form</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        .form-container {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+        .submit-row {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<section class="form-container bg-light p-4">
+    <h2>Enter Consigner Details</h2>
+
+    <form onsubmit="submitSender(); return false;">
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Name:</label>
+                <input type="text" class="form-control" id="name" required>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Address:</label>
+                <input type="text" class="form-control" id="address" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>State:</label>
+                <select class="form-control" id="state" required>
+                    <option value="">Select</option>
+                    <option>Telangana</option>
+                    <option>Tamil Nadu</option>
+                    <option>Andhra Pradesh</option>
+                    <option>Karnataka</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>City:</label>
+                <input type="text" class="form-control" id="city" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Pincode:</label>
+                <input type="text" class="form-control" id="pincode" required>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Mobile:</label>
+                <input type="text" class="form-control" id="mobile" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Email:</label>
+                <input type="email" class="form-control" id="email" required>
+            </div>
+        </div>
+
+        <div class="submit-row">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+
+    </form>
+</section>
+
+<script>
+
+// 🔐 Get logged-in user
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(!user){
+    alert("Please login first!");
+    window.location.href = "LogU.html";
+}
+
+// 🔥 Auto-fill email
+document.getElementById("email").value = user.email || "";
+
+// 🚀 Submit form
+function submitSender() {
+
+    const data = {
+        name: document.getElementById("name").value,
+        address: document.getElementById("address").value,
+        city: document.getElementById("city").value,
+        state: document.getElementById("state").value,
+        pincode: document.getElementById("pincode").value,
+        mobile: document.getElementById("mobile").value,
+        email: document.getElementById("email").value,
+        customerId: user.id   // ✅ IMPORTANT
+    };
+
+    fetch("http://localhost:8080/api/consigners", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        localStorage.setItem("consignerId", data.id);
+
+        alert("✅ Sender saved!");
+
+        window.location.href = "receiver.html";
+    })
+    .catch(err => {
+        alert("❌ Error saving sender");
+        console.error(err);
+    });
+}
+
+</script>
+
+</body>
+</html>

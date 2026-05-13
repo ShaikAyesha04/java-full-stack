@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consignment Details</title>
+
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 50px;
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 class="text-center mb-4">Create Consignment</h2>
+
+    <form onsubmit="submitConsignment(); return false;">
+
+        <div class="form-group">
+            <label>Product</label>
+            <input type="text" id="product" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" id="quantity" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Weight</label>
+            <input type="number" id="weight" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Weight Type</label>
+            <select id="weightType" class="form-control">
+                <option value="kg">kg</option>
+                <option value="tons">tons</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Rate As Per</label>
+            <select id="rateAsPer" class="form-control">
+                <option value="kg">kg</option>
+                <option value="tons">tons</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Rate</label>
+            <input type="number" id="rate" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+            Create Consignment
+        </button>
+
+    </form>
+</div>
+
+<script>
+function submitConsignment() {
+
+    const consignerId = localStorage.getItem("consignerId");
+    const consigneeId = localStorage.getItem("consigneeId");
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!consignerId || !consigneeId) {
+        alert("❌ Missing sender/receiver. Start from sender page.");
+        return;
+    }
+
+    const data = {
+        product: document.getElementById("product").value,
+        quantity: parseInt(document.getElementById("quantity").value),
+        weight: parseFloat(document.getElementById("weight").value),
+        weightType: document.getElementById("weightType").value,
+        rateAsPer: document.getElementById("rateAsPer").value,
+        rate: parseFloat(document.getElementById("rate").value),
+
+        consigner: { id: parseInt(consignerId) },
+        consignee: { id: parseInt(consigneeId) },
+        customerId:user.id
+    };
+
+    fetch("/api/consignments", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+ console.log("CONS:", data);  // debug
+
+    // 🔥 VERY IMPORTANT
+    localStorage.setItem("consignmentId", data.id);
+        localStorage.setItem("product", data.product);
+localStorage.setItem("quantity", data.quantity);
+localStorage.setItem("weight", data.weight);
+localStorage.setItem("weightType", data.weightType);
+localStorage.setItem("rateAsPer", data.rateAsPer);
+localStorage.setItem("rate", data.rate);
+  localStorage.removeItem("editMode");
+
+alert("✅ Consignment Created!");   // optional
+
+    window.location.href = "confirmation.html"; 
+    })
+    .catch(err => {
+        alert("❌ Error creating consignment");
+        console.error(err);
+    });
+}
+</script>
+<script>
+window.onload = function() {
+
+    const isEdit = localStorage.getItem("editMode");
+
+    if (isEdit === "true") {
+
+        document.getElementById("product").value =
+            localStorage.getItem("product") || "";
+
+        document.getElementById("quantity").value =
+            localStorage.getItem("quantity") || "";
+
+        document.getElementById("weight").value =
+            localStorage.getItem("weight") || "";
+
+        document.getElementById("weightType").value =
+            localStorage.getItem("weightType") || "kg";
+
+        document.getElementById("rateAsPer").value =
+            localStorage.getItem("rateAsPer") || "kg";
+
+        document.getElementById("rate").value =
+            localStorage.getItem("rate") || "";
+
+    }
+};
+</script>
+</body>
+</html>

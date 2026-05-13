@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+
+    <link rel="stylesheet" href="css/LogU.css">
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+        }
+
+        .login-container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            width: 350px;
+            margin: 80px auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: orange;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ff9900;
+        }
+
+        .para, .para1 {
+            font-size: 14px;
+        }
+
+        a {
+            color: orange;
+        }
+    </style>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+
+<div class="login-container">
+    <h2>Login</h2><hr>
+
+    <!-- ✅ NO action, using JS -->
+    <form onsubmit="login(event)">
+
+        <div class="input-group">
+            <label>Email:</label>
+            <input type="email" id="email" placeholder="Enter your Email" required>
+        </div>
+
+        <div class="input-group1">
+            <label>Password:</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+        </div>
+        <label>Select Role</label>
+<select id="role" class="role-select mb-3">
+    <option value="CUSTOMER">👤 Customer</option>
+    <option value="MANAGER">🧑‍💼 Manager</option>
+    <option value="SUPERVISOR">👷 Supervisor</option>
+</select>
+       
+        
+      <div class="login-btn" id="loginBtn">
+    <button type="submit">Sign in</button>
+</div>
+        <!-- 🔥 GOOGLE LOGIN SECTION -->
+<div id="googleSection" style="margin-top:15px; text-align:center;">
+
+    <div id="g_id_onload"
+         data-client_id="553653978699-sm6gv7pp1l6cr8nmn5ujbi2a98nhtkrk.apps.googleusercontent.com"
+         data-callback="handleGoogleLogin">
+    </div>
+
+    <div class="g_id_signin" 
+         data-type="standard"
+         data-size="large"
+         data-theme="outline">
+    </div>
+
+</div>
+
+    </form>
+</div>
+
+<script>
+
+async function login(event) {
+    event.preventDefault(); // stop page reload
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const res = await fetch("http://localhost:8080/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: `email=${email}&password=${password}`
+        });
+
+        if (!res.ok) {
+            alert("❌ Invalid email or password");
+            return;
+        }
+
+        const user = await res.json();
+const selectedRole = document.getElementById("role").value;
+
+if(user.role !== selectedRole){
+    alert("❌ Wrong role selected!");
+    return;
+}
+        // ✅ store user in browser
+        localStorage.setItem("user", JSON.stringify(user));
+
+        alert("✅ Login Successful!");
+
+        // 🔥 redirect based on role
+        // ✅ ALWAYS GO TO HOME
+window.location.href = "index.html";
+
+    } catch (error) {
+        console.error(error);
+        alert("Server error!");
+    }
+}
+
+</script>
+<script>
+
+// 🔥 decode JWT
+function parseJwt(token) {
+    return JSON.parse(atob(token.split('.')[1]));
+}
+
+// 🔥 Google login handler
+function handleGoogleLogin(response) {
+
+    const data = parseJwt(response.credential);
+
+    const user = {
+        name: data.name,
+        email: data.email
+    };
+
+    fetch("http://localhost:8080/auth/google-login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(user)
+    })
+    .then(res => res.json())
+    .then(user => {
+
+        localStorage.setItem("user", JSON.stringify(user));
+
+        window.location.href = "index.html";
+    });
+}
+
+// 🔥 SHOW/HIDE GOOGLE BUTTON
+const roleSelect = document.getElementById("role");
+const googleSection = document.getElementById("googleSection");
+const loginBtn = document.getElementById("loginBtn"); // 👈 NEW
+
+function updateUI() {
+    if(roleSelect.value === "CUSTOMER"){
+        googleSection.style.display = "block";   // show Google
+        loginBtn.style.display = "none";         // hide Sign in
+    } else {
+        googleSection.style.display = "none";    // hide Google
+        loginBtn.style.display = "block";        // show Sign in
+    }
+}
+
+// 🔥 on role change
+roleSelect.addEventListener("change", updateUI);
+
+// 🔥 default on page load
+window.onload = updateUI;
+</script>
+</body>
+</html>

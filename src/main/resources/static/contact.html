@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Contact & Support</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 🔥 FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .main-box {
+            max-width: 1000px;
+            margin: 50px auto;
+            background: rgba(0,0,0,0.75);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        textarea {
+            background: #111 !important;
+            color: white !important;
+            border: 1px solid #444 !important;
+            border-radius: 10px;
+        }
+
+        textarea::placeholder {
+            color: #aaa;
+        }
+
+        .btn-danger {
+            border-radius: 10px;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th {
+            color: #ffc107;
+        }
+
+        .status-open {
+            color: #facc15;
+            font-weight: bold;
+        }
+
+        .status-progress {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .status-resolved {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="main-box">
+
+        <h2>🆘 Help & Support</h2>
+
+        <!-- 🔥 Raise Ticket -->
+        <div class="mb-4">
+            <textarea id="issue" class="form-control" placeholder="Describe your issue..."></textarea>
+            <br>
+            <button class="btn btn-danger" onclick="raiseTicket()">Raise Ticket</button>
+        </div>
+
+        <!-- 🔥 Ticket List -->
+        <h4 class="mb-3">📋 My Tickets</h4>
+
+        <table class="table table-dark table-hover table-bordered text-center">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Issue</th>
+                    <th>Status</th>
+                    <th>Response</th>
+                </tr>
+            </thead>
+            <tbody id="myTickets"></tbody>
+        </table>
+
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="index.html" class="btn btn-warning px-4">⬅ Back to Home</a>
+    </div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+const customerId = user.id;
+
+const consignmentId = localStorage.getItem("consignmentId");
+
+
+if(!user || user.role !== "CUSTOMER"){
+    alert("Access Denied");
+    window.location.href = "logiU.html";
+}
+if (!user) {
+    alert("Please login first");
+    window.location.href = "logU.html";
+}
+// 🚀 Raise Ticket (UNCHANGED LOGIC)
+async function raiseTicket() {
+    const issue = document.getElementById("issue").value.trim();
+
+    if (!issue) {
+        alert("Please enter your issue!");
+        return;
+    }
+
+   await  fetch("http://localhost:8080/api/tickets", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            issue: issue,
+            customerId: customerId,
+            consignment: { id: consignmentId },
+             status: "OPEN"  
+        })
+    });
+
+    alert("Ticket Raised!");
+    document.getElementById("issue").value = "";
+    loadMyTickets();
+}
+
+// 📋 Load Tickets (UNCHANGED LOGIC)
+async function loadMyTickets() {
+    const res = await fetch(`http://localhost:8080/api/tickets/customer/${customerId}`)
+    const tickets = await res.json();
+
+    const table = document.getElementById("myTickets");
+    table.innerHTML = "";
+const myTickets = tickets;
+
+    myTickets.forEach(t => {
+
+        let statusClass = "";
+
+        if(t.status === "OPEN") statusClass = "status-open";
+        else if(t.status === "IN_PROGRESS") statusClass = "status-progress";
+        else if(t.status === "RESOLVED") statusClass = "status-resolved";
+
+        const row = `
+            <tr>
+                <td>${t.id}</td>
+                <td>${t.issue}</td>
+                <td class="${statusClass}">${t.status}</td>
+                <td>${t.response ? t.response : "Pending"}</td>
+            </tr>
+        `;
+
+        table.innerHTML += row;
+    });
+}
+
+// 🔄 Load on start
+loadMyTickets();
+
+</script>
+
+</body>
+</html>

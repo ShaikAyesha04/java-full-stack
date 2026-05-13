@@ -1,0 +1,126 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill Form</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            margin-top: 20px;
+        }
+        .total-cost {
+            font-size: 1.5rem; /* Adjusted size for better visibility */
+            position: absolute; /* Positioned in the corner */
+            top: 20px; /* Distance from the top */
+            right: 20px; /* Distance from the right */
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2 class="text-center">Bill Details</h2>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- Display Total Cost -->
+                <div class="total-cost">
+                    <strong>Total Cost:</strong> <%= request.getAttribute("totalCost") %>
+                </div>
+
+                <!-- Product Details Section -->
+                <h4 class="card-title">Product Details</h4>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p><strong>Product:</strong> <%= request.getAttribute("product") %></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Quantity:</strong> <%= request.getAttribute("quantity") %></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Weight:</strong> <%= request.getAttribute("weight") %> kg</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Weight Type:</strong> <%= request.getAttribute("weightType") %></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Rate As Per:</strong> <%= request.getAttribute("rateAsPer") %></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Rate:</strong> $<%= request.getAttribute("rate") %></p>
+                    </div>
+                </div>
+
+                <!-- Consignee and Consigner Details Section -->
+                <h4 class="card-title">Consignee Details</h4>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Name:</strong> <%= request.getAttribute("consigneeName") %></p>
+                        <p><strong>Address:</strong> <%= request.getAttribute("consigneeAddress") %></p>
+                        <p><strong>State:</strong> <%= request.getAttribute("consigneeState") %></p>
+                        <p><strong>City:</strong> <%= request.getAttribute("consigneeCity") %></p>
+                        <p><strong>Pincode:</strong> <%= request.getAttribute("consigneePincode") %></p>
+                        <p><strong>Mobile:</strong> <%= request.getAttribute("consigneeMobile") %></p>
+                        <p><strong>Email:</strong> <%= request.getAttribute("consigneeEmail") %></p>
+                        <p><strong>Alternate Contact:</strong> <%= request.getAttribute("consigneeAltContact") %></p>
+                    </div>
+                </div>
+
+                <h4 class="card-title">Consigner Details</h4>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Name:</strong> <%= request.getAttribute("consignerName") %></p>
+                        <p><strong>Address:</strong> <%= request.getAttribute("consignerAddress") %></p>
+                        <p><strong>State:</strong> <%= request.getAttribute("consignerState") %></p>
+                        <p><strong>City:</strong> <%= request.getAttribute("consignerCity") %></p>
+                        <p><strong>Pincode:</strong> <%= request.getAttribute("consignerPincode") %></p>
+                        <p><strong>Mobile:</strong> <%= request.getAttribute("consignerMobile") %></p>
+                        <p><strong>Email:</strong> <%= request.getAttribute("consignerEmail") %></p>
+                        <p><strong>Alternate Contact:</strong> <%= request.getAttribute("consignerAltContact") %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form to accept the bill -->
+        <div class="text-center mt-4">
+            <form action="ConfirmBillServlet" method="post">
+                <input type="hidden" name="product" value="<%= request.getAttribute("product") %>">
+                <input type="hidden" name="quantity" value="<%= request.getAttribute("quantity") %>">
+                <input type="hidden" name="totalCost" value="<%= request.getAttribute("totalCost") %>">
+                <input type="hidden" name="consigneeName" value="<%= request.getAttribute("consigneeName") %>">
+                <input type="hidden" name="consigneeAddress" value="<%= request.getAttribute("consigneeAddress") %>">
+                <input type="hidden" name="consigneeState" value="<%= request.getAttribute("consigneeState") %>">
+                <input type="hidden" name="consigneeCity" value="<%= request.getAttribute("consigneeCity") %>">
+                <input type="hidden" name="consigneePincode" value="<%= request.getAttribute("consigneePincode") %>">
+                <input type="hidden" name="consigneeMobile" value="<%= request.getAttribute("consigneeMobile") %>">
+                <input type="hidden" name="consigneeEmail" value="<%= request.getAttribute("consigneeEmail") %>">
+                <input type="hidden" name="consigneeAltContact" value="<%= request.getAttribute("consigneeAltContact") %>">
+                <input type="hidden" name="consignerName" value="<%= request.getAttribute("consignerName") %>">
+                <input type="hidden" name="consignerAddress" value="<%= request.getAttribute("consignerAddress") %>">
+                <input type="hidden" name="consignerState" value="<%= request.getAttribute("consignerState") %>">
+                <input type="hidden" name="consignerCity" value="<%= request.getAttribute("consignerCity") %>">
+                <input type="hidden" name="consignerPincode" value="<%= request.getAttribute("consignerPincode") %>">
+                <input type="hidden" name="consignerMobile" value="<%= request.getAttribute("consignerMobile") %>">
+                <input type="hidden" name="consignerEmail" value="<%= request.getAttribute("consignerEmail") %>">
+                <input type="hidden" name="consignerAltContact" value="<%= request.getAttribute("consignerAltContact") %>">
+                <input type="hidden" name="weight" value="<%= request.getAttribute("weight") %>">
+                <input type="hidden" name="weightType" value="<%= request.getAttribute("weightType") %>">
+                <input type="hidden" name="rateAsPer" value="<%= request.getAttribute("rateAsPer") %>">
+                <input type="hidden" name="rate" value="<%= request.getAttribute("rate") %>">
+                <button type="submit" class="btn btn-primary btn-lg">Accept Bill</button>
+				<a href="website.jsp" class="btn btn-primary">Back to Home</a>
+
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

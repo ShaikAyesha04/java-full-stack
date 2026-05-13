@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Password</title>
+    <link rel="stylesheet" href="css/forgetU.css">
+</head>
+
+<body>
+    <div class="login-container">
+        <h2>UPDATE PASSWORD</h2><hr>
+
+        <!-- ✅ remove action -->
+        <form onsubmit="updatePassword(event)">
+
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="Enter your Email" required>
+            </div>
+
+            <div class="input-group">
+                <label>New Password:</label>
+                <input type="password" id="password" placeholder="Enter new password" required>
+            </div>
+
+            <div class="input-group1">
+                <label>Confirm Password:</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+            </div>
+
+            <div class="login-btn">
+                <button type="submit">Update</button>
+            </div>
+
+        </form>
+    </div>
+
+<script>
+
+async function updatePassword(event){
+    event.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(password !== confirmPassword){
+        alert("❌ Passwords do not match!");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:8080/auth/update-password", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: `email=${email}&password=${password}`
+        });
+
+        if(!res.ok){
+            alert("❌ User not found!");
+            return;
+        }
+
+        alert("✅ Password updated successfully!");
+
+        window.location.href = "LogU.html";
+
+    } catch(error){
+        console.error(error);
+        alert("Server error!");
+    }
+}
+
+</script>
+
+</body>
+</html>
